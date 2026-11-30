@@ -34,7 +34,7 @@ from pathlib import Path
 # a printer/robot/cloud joke, every word earning its place, and a clean
 # final beat that reads well out loud.
 PICK = (
-    "My earbuds connected to my neighbour's phone \\u2014 I've been "
+    "My earbuds connected to my neighbour's phone — I've been "
     "listening to his playlist for a week; honestly, his taste is better."
 )
 
@@ -55,7 +55,7 @@ CONTENDERS = (
     # PICK. Bluetooth pairs with the wrong phone; a week of the
     # neighbour's playlist ends in a self-own — his taste is better.
     # Specific tech, genuine surprise, clean final beat.
-    "My earbuds connected to my neighbour's phone \\u2014 I've been "
+    "My earbuds connected to my neighbour's phone — I've been "
     "listening to his playlist for a week; honestly, his taste is better.",
     # The privacy irony is instant and the line is the leanest drafted
     # (64 chars), but the joke is visible from the first clause — no
@@ -69,12 +69,12 @@ CONTENDERS = (
     # The inversion (the test built to keep bots out lets the bot in)
     # is a known joke format, and "faster than I could read it" is a
     # weaker final beat than the pick's kicker.
-    "I failed the CAPTCHA, so the website let the bot in instead \\u2014 "
+    "I failed the CAPTCHA, so the website let the bot in instead — "
     "it clicked 'I'm not a robot' faster than I could read it.",
     # "Dreaming counts as cardio" is a clean kicker, but the line is a
     # single cute observation rather than a joke with a twist, and the
     # fitness-tracker angle sits close to the field's smartwatch entry.
-    "My fitness tracker says I burned 400 calories in my sleep \\u2014 "
+    "My fitness tracker says I burned 400 calories in my sleep — "
     "apparently dreaming counts as cardio.",
     # "Summoned a human to watch me do it myself" is a good irony, but
     # the setup is flat — the self-checkout's failure is only implied —
@@ -89,23 +89,23 @@ CONTENDERS = (
     # A neat inversion (the watch praises sleep you never had), but the
     # kicker reports what happened instead of snapping somewhere unseen,
     # and the watch angle sits close to the field's smartwatch entry.
-    "My watch congratulated me on eight hours of sleep \\u2014 I was awake "
+    "My watch congratulated me on eight hours of sleep — I was awake "
     "all night watching it count.",
     # A strong list setup (twin, photo, sleeping face), but the final
     # beat ("holding it correctly") is a shrug where the pick lands a
     # self-own, and 116 chars carry less laugh per word.
     "Face ID unlocked my phone for my twin, my photo, and my sleeping "
-    "face \\u2014 but not for me, awake, holding it correctly.",
+    "face — but not for me, awake, holding it correctly.",
     # Clever (the algorithm recommends quitting the app), but "the
     # algorithm knows me better than I know myself" is a common premise,
     # and the line is a commentary on the algorithm rather than a roast
     # of a specific failure.
-    "The algorithm knows me better than I know myself \\u2014 it "
+    "The algorithm knows me better than I know myself — it "
     "recommended a video about quitting the app I'm watching it on.",
     # "The lake was the destination all along" is a good deadpan beat,
     # but the GPS-into-a-lake premise is an old joke, and the line
     # explains its own twist.
-    "My GPS announced 'you have arrived' in the middle of a lake \\u2014 "
+    "My GPS announced 'you have arrived' in the middle of a lake — "
     "the lake was the destination all along.",
     # A tidy loop (the update forgot the password for the update), but
     # the setup is generic — any gadget could forget passwords — and
@@ -115,7 +115,7 @@ CONTENDERS = (
     # "Neither of us knows why" is a decent kicker, but the line leans
     # on Netflix's own catchphrase and the roast lands on the
     # recommendations, not on a recognisable failure of the tech.
-    "Netflix asked 'Are you still watching?' \\u2014 yes, and judging by "
+    "Netflix asked 'Are you still watching?' — yes, and judging by "
     "your recommendations, neither of us knows why.",
     # "A faster way to delete photos" is a sharp irony, but the premise
     # (phone deletes photos for an update) is a familiar complaint, and
@@ -137,10 +137,18 @@ def gate_ok(line: str) -> bool:
 
 
 def emit_line(dest: Path) -> str:
-    """Write the chosen line to dest, exactly, with no trailing newline."""
+    """Write the chosen line to dest, exactly, with no trailing newline.
+
+    Writes bytes, not text, so no platform newline translation can
+    sneak a byte in: the file must read back byte-identical to the
+    pick, or the caller refuses to report success.
+    """
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(PICK, encoding="utf-8")
-    return dest.read_text(encoding="utf-8")
+    dest.write_bytes(PICK.encode("utf-8"))
+    raw = dest.read_bytes()
+    if raw != PICK.encode("utf-8"):
+        raise ValueError("written bytes differ from the picked line")
+    return raw.decode("utf-8")
 
 
 def self_check() -> int:
